@@ -315,3 +315,48 @@ class MainActivity : AppCompatActivity() {
                 downloadAndInstallApk(release)
             }
             .setNegativeButton("Później", null)
+            .show()
+    }
+
+    private fun downloadAndInstallApk(release: GitHubUpdater.ReleaseInfo) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+            Toast.makeText(
+                this,
+                "Najpierw przyznaj uprawnienie instalacji z nieznanych źródeł.",
+                Toast.LENGTH_LONG
+            ).show()
+            openInstallUnknownAppsSettings()
+            return
+        }
+
+        binding.btnCheckGithubUpdate.isEnabled = false
+        binding.btnCheckGithubUpdate.text = "POBIERANIE APK (0%)..."
+
+        lifecycleScope.launch {
+            val downloadResult = updater.downloadApk(release) { percent ->
+                binding.btnCheckGithubUpdate.text = "POBIERANIE APK ($percent%)..."
+            }
+
+            binding.btnCheckGithubUpdate.isEnabled = true
+            binding.btnCheckGithubUpdate.text = getString(R.string.btn_check_github_update)
+
+            downloadResult.onSuccess { apkFile ->
+                try {
+                    updater.launchApkInstaller(apkFile)
+                } catch (t: Throwable) {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Błąd uruchamiania instalatora: ${t.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }.onFailure { err ->
+                Toast.makeText(
+                    this@MainActivity,
+                    "Błąd pobierania APK: ${err.message}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+}
