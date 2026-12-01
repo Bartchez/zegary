@@ -74,12 +74,10 @@ jobs:
           rc=$?
           cat build.log
           if [ "$rc" -ne 0 ]; then
-            echo "## Build Failure Tail" >> "$GITHUB_STEP_SUMMARY"
-            echo '```' >> "$GITHUB_STEP_SUMMARY"
-            grep -E "FAILURE:|What went wrong:|e: |Execution failed|error:|Exception" build.log | tail -n 50 >> "$GITHUB_STEP_SUMMARY"
-            echo "---" >> "$GITHUB_STEP_SUMMARY"
-            tail -n 40 build.log >> "$GITHUB_STEP_SUMMARY"
-            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            ERR_LINES="$(grep -E 'FAILURE:|What went wrong:|^\* What went wrong|^e: |Execution failed|Manifest merger|error:|Exception' build.log | head -n 20 | tr '\n' ' | ')"
+            echo "::error title=Gradle Build Failure::${ERR_LINES}"
+            TAIL_LINES="$(tail -n 25 build.log | tr '\n' ' | ')"
+            echo "::error title=Gradle Tail::${TAIL_LINES}"
             exit "$rc"
           fi
 
