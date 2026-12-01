@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">JeepClusterNavBridge</string>
+    <string name="listener_service_name">JeepClusterNavBridge – Nasłuch nawigacji</string>
+    <string name="subtitle_headunit">Uconnect 5 • Jeep Grand Cherokee WL • Android 8.1+</string>
+
+    <string name="section_permissions">STATUS UPRAWNIEŃ</string>
+    <string name="btn_open_notif_settings">USTAWIENIA POWIADOMIEŃ</string>
+    <string name="btn_open_install_settings">USTAWIENIA INSTALACJI APK</string>
+
+    <string name="btn_test_cluster">TESTUJ STRZAŁKĘ NA ZEGARACH</string>
+    <string name="section_methods">KANAŁY PRZEKAZYWANIA (UCONNECT 5)</string>
+    <string name="method_a_label">Metoda A: CarAppFocusManager + NavigationManager (Trip)</string>
+    <string name="method_b_label">Metoda B: Powiadomienie CarAppExtender (CATEGORY_NAVIGATION)</string>
+    <string name="method_c_label">Metoda C: Broadcast Intents (Uconnect / Automotive)</string>
+
+    <string name="section_live_preview">PODGLĄD NA ŻYWO (OSTATNI MANEWR)</string>
+    <string name="preview_waiting_distance">--</string>
+    <string name="preview_waiting_street">Oczekiwanie na wskazówki z Google Maps lub Yanosik…</string>
+    <string name="preview_waiting_pkg">Źródło: brak aktywnej nawigacji</string>
+
+    <string name="section_gmaps">MAPY GOOGLE DLA ANDROIDA 8.1</string>
+    <string name="btn_download_gmaps_81">POBIERZ MAPY GOOGLE (ANDROID 8.1)</string>
+    <string name="btn_download_gmaps_all">LISTA WYDAŃ GOOGLE MAPS (ANDROID 8.0+)</string>
+
+    <string name="section_github_update">AKTUALIZACJA Z GITHUB</string>
+    <string name="btn_check_github_update">SPRAWDŹ AKTUALIZACJE Z GITHUB</string>
+
+    <string name="section_console">KONSOLA DIAGNOSTYCZNA (LOGI)</string>
+    <string name="btn_clear_logs">WYCZYŚĆ LOGI</string>
+</resources>
