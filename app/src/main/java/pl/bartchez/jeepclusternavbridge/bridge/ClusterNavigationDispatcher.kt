@@ -89,6 +89,7 @@ class ClusterNavigationDispatcher private constructor(private val context: Conte
 
     init {
         ensureNotificationChannel()
+        carReflectionBridge.ensureConnected()
     }
 
     fun dispatchTestManeuver() {
