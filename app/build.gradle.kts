@@ -27,9 +27,9 @@ android {
             val envKeystorePath = System.getenv("KEYSTORE_PATH")
             if (!envKeystorePath.isNullOrBlank() && file(envKeystorePath).exists()) {
                 storeFile = file(envKeystorePath)
-                storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "android"
-                keyAlias = System.getenv("KEY_ALIAS") ?: "androiddebugkey"
-                keyPassword = System.getenv("KEY_PASSWORD") ?: "android"
+                storePassword = System.getenv("KEYSTORE_PASSWORD").takeIf { !it.isNullOrBlank() } ?: "android"
+                keyAlias = System.getenv("KEY_ALIAS").takeIf { !it.isNullOrBlank() } ?: "androiddebugkey"
+                keyPassword = System.getenv("KEY_PASSWORD").takeIf { !it.isNullOrBlank() } ?: "android"
             } else {
                 storeFile = file("signing/debug-ci.p12")
                 storeType = "PKCS12"
