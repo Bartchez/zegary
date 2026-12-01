@@ -9,6 +9,7 @@
     <string name="btn_open_install_settings">USTAWIENIA INSTALACJI APK</string>
 
     <string name="btn_test_cluster">TESTUJ STRZAŁKĘ NA ZEGARACH</string>
+    <string name="btn_upload_logs">SKANUJ UCONNECT + WYŚLIJ LOGI</string>
     <string name="section_methods">KANAŁY PRZEKAZYWANIA (UCONNECT 5)</string>
     <string name="method_a_label">Metoda A: CarAppFocusManager + NavigationManager (Trip)</string>
     <string name="method_b_label">Metoda B: Powiadomienie CarAppExtender (CATEGORY_NAVIGATION)</string>

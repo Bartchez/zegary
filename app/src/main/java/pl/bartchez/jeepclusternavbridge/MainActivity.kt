@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -12,10 +13,14 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import pl.bartchez.jeepclusternavbridge.bridge.ClusterNavigationDispatcher
 import pl.bartchez.jeepclusternavbridge.bridge.DiagnosticLogger
+import pl.bartchez.jeepclusternavbridge.bridge.LogUploader
 import pl.bartchez.jeepclusternavbridge.bridge.NavBridgeBus
+import pl.bartchez.jeepclusternavbridge.bridge.UconnectSystemScanner
 import pl.bartchez.jeepclusternavbridge.databinding.ActivityMainBinding
 import pl.bartchez.jeepclusternavbridge.updater.GitHubUpdater
 
@@ -66,6 +71,11 @@ class MainActivity : AppCompatActivity() {
         binding.btnTestCluster.setOnClickListener {
             dispatcher.dispatchTestManeuver()
             Toast.makeText(this, "Wysłano testową strzałkę (200 m w prawo)", Toast.LENGTH_SHORT).show()
+        }
+
+        // Scan Uconnect 5 APIs + upload full diagnostic report
+        binding.btnUploadLogs.setOnClickListener {
+            scanAndUploadLogs()
         }
 
         // Permission settings buttons
@@ -211,6 +221,37 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun scanAndUploadLogs() {
+        binding.btnUploadLogs.isEnabled = false
+        binding.btnUploadLogs.text = "SKANOWANIE I WYSYŁANIE LOGÓW..."
+        binding.tvUploadResult.visibility = View.GONE
+
+        lifecycleScope.launch {
+            // Run a fresh test maneuver so its exact logs are always included
+            dispatcher.dispatchTestManeuver()
+
+            val report = withContext(Dispatchers.Default) {
+                UconnectSystemScanner.buildFullReport(applicationContext)
+            }
+            val result = LogUploader.uploadReport(report)
+
+            binding.btnUploadLogs.isEnabled = true
+            binding.btnUploadLogs.text = getString(R.string.btn_upload_logs)
+
+            result.onSuccess { url ->
+                val shortDisplay = url.removePrefix("https://").removePrefix("http://")
+                binding.tvUploadResult.visibility = View.VISIBLE
+                binding.tvUploadResult.setBackgroundResource(R.drawable.bg_status_ok)
+                binding.tvUploadResult.text = "PODAJ TEN KOD:\n$shortDisplay"
+                Toast.makeText(this@MainActivity, "Wysłano logi: $shortDisplay", Toast.LENGTH_LONG).show()
+            }.onFailure { err ->
+                binding.tvUploadResult.visibility = View.VISIBLE
+                binding.tvUploadResult.setBackgroundResource(R.drawable.bg_status_warn)
+                binding.tvUploadResult.text = "Błąd wysyłania:\n${err.message}"
+            }
+        }
+    }
+
     private fun openUrl(url: String, label: String) {
         try {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
@@ -274,48 +315,3 @@ class MainActivity : AppCompatActivity() {
                 downloadAndInstallApk(release)
             }
             .setNegativeButton("Później", null)
-            .show()
-    }
-
-    private fun downloadAndInstallApk(release: GitHubUpdater.ReleaseInfo) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
-            Toast.makeText(
-                this,
-                "Najpierw przyznaj uprawnienie instalacji z nieznanych źródeł.",
-                Toast.LENGTH_LONG
-            ).show()
-            openInstallUnknownAppsSettings()
-            return
-        }
-
-        binding.btnCheckGithubUpdate.isEnabled = false
-        binding.btnCheckGithubUpdate.text = "POBIERANIE APK (0%)..."
-
-        lifecycleScope.launch {
-            val downloadResult = updater.downloadApk(release) { percent ->
-                binding.btnCheckGithubUpdate.text = "POBIERANIE APK ($percent%)..."
-            }
-
-            binding.btnCheckGithubUpdate.isEnabled = true
-            binding.btnCheckGithubUpdate.text = getString(R.string.btn_check_github_update)
-
-            downloadResult.onSuccess { apkFile ->
-                try {
-                    updater.launchApkInstaller(apkFile)
-                } catch (t: Throwable) {
-                    Toast.makeText(
-                        this@MainActivity,
-                        "Błąd uruchamiania instalatora: ${t.message}",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            }.onFailure { err ->
-                Toast.makeText(
-                    this@MainActivity,
-                    "Błąd pobierania APK: ${err.message}",
-                    Toast.LENGTH_LONG
-                ).show()
-            }
-        }
-    }
-}

@@ -29,12 +29,12 @@
             android:textColor="@color/text_secondary"
             android:textSize="15sp" />
 
-        <!-- 1. TEST BUTTON & LIVE PREVIEW -->
+        <!-- 1. TEST BUTTON & UPLOAD LOGS BUTTON -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnTestCluster"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_marginBottom="12dp"
             android:minHeight="76dp"
             android:text="@string/btn_test_cluster"
             android:textAllCaps="true"
@@ -43,6 +43,34 @@
             android:textStyle="bold"
             app:backgroundTint="@color/accent_amber"
             app:cornerRadius="14dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnUploadLogs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:minHeight="72dp"
+            android:text="@string/btn_upload_logs"
+            android:textAllCaps="true"
+            android:textColor="@color/text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/accent_blue"
+            app:cornerRadius="14dp" />
+
+        <TextView
+            android:id="@+id/tvUploadResult"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_status_ok"
+            android:gravity="center"
+            android:padding="14dp"
+            android:textColor="@color/text_primary"
+            android:textIsSelectable="true"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <!-- LIVE PREVIEW CARD -->
         <LinearLayout
