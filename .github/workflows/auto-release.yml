@@ -65,10 +65,20 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          keytool -list -keystore app/signing/debug-ci.p12 -storetype PKCS12 -storepass android || true
+          set -o pipefail
           gradle assembleRelease \
             -PciVersionCode=${{ steps.version.outputs.version_code }} \
             -PciVersionName=${{ steps.version.outputs.version_name }} \
-            --no-daemon
+            --no-daemon --stacktrace 2>&1 | tee build.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ]; then
+            echo "## Build Failure Tail" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 80 build.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            exit "$rc"
+          fi
 
       - name: Prepare APK artifact
         run: |

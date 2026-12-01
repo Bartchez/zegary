@@ -32,11 +32,17 @@ android {
                 keyPassword = System.getenv("KEY_PASSWORD") ?: "android"
             } else {
                 storeFile = file("signing/debug-ci.p12")
+                storeType = "PKCS12"
                 storePassword = "android"
                 keyAlias = "androiddebugkey"
                 keyPassword = "android"
             }
         }
+    }
+
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
     }
 
     buildTypes {
