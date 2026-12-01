@@ -25,10 +25,15 @@ const val DEFAULT_GITHUB_OWNER = "Bartchez"
 const val DEFAULT_GITHUB_REPO = "zegary"
 ```
 
-## Budowanie projektu
+## Automatyczne publikowanie APK (GitHub Actions -> OTA na radio)
+
+Każdy `git push` na gałąź `main` automatycznie uruchamia workflow [auto-release.yml](.github/workflows/auto-release.yml):
+1. Automatycznie podbija numer wersji (`v1.0.<run_number>`).
+2. Buduje i podpisuje plik `JeepClusterNavBridge-v1.0.<run_number>.apk` stałym kluczem podpisującym (dzięki czemu aktualizacje instalują się bezpośrednio jako nadpisanie bez utraty uprawnień `NotificationListenerService`).
+3. Publikuje nowe wydanie w **GitHub Releases** jako `latest` z opisem ostatniego commita.
+4. Na radiu Uconnect 5 wystarczy otworzyć aplikację (lub kliknąć **SPRAWDŹ AKTUALIZACJE Z GITHUB**) i potwierdzić **Pobierz i zainstaluj**.
+
+## Budowanie lokalne (opcjonalne)
 
 1. Otwórz folder projektu w **Android Studio** (JDK 17, Android SDK 34).
 2. Zsynchronizuj Gradle i zbuduj APK (`Build -> Build Bundle(s) / APK(s) -> Build APK(s)`).
-3. Aby opublikować aktualizację OTA w GitHub Releases:
-   - Zwiększ `versionCode` i `versionName` w `app/build.gradle.kts` (np. `"1.0.1"`).
-   - Utwórz nowy Release na GitHubie z tagiem np. `v1.0.1` i załącz plik `.apk` w sekcji **Assets**.

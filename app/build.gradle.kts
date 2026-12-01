@@ -3,6 +3,9 @@ plugins {
     alias(libs.plugins.kotlin.android)
 }
 
+val ciVersionCode = (project.findProperty("ciVersionCode") as? String)?.toIntOrNull() ?: 1
+val ciVersionName = (project.findProperty("ciVersionName") as? String)?.takeIf { it.isNotBlank() } ?: "1.0.0"
+
 android {
     namespace = "pl.bartchez.jeepclusternavbridge"
     compileSdk = 34
@@ -11,17 +14,35 @@ android {
         applicationId = "pl.bartchez.jeepclusternavbridge"
         minSdk = 27
         targetSdk = 33
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = ciVersionCode
+        versionName = ciVersionName
 
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
         }
     }
 
+    signingConfigs {
+        create("release") {
+            val envKeystorePath = System.getenv("KEYSTORE_PATH")
+            if (!envKeystorePath.isNullOrBlank() && file(envKeystorePath).exists()) {
+                storeFile = file(envKeystorePath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "android"
+                keyAlias = System.getenv("KEY_ALIAS") ?: "androiddebugkey"
+                keyPassword = System.getenv("KEY_PASSWORD") ?: "android"
+            } else {
+                storeFile = file("signing/debug-ci.p12")
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -29,6 +50,7 @@ android {
         }
         debug {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 
