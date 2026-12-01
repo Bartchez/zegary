@@ -57,8 +57,24 @@ class MainActivity : AppCompatActivity() {
                 "(SDK=${Build.VERSION.SDK_INT}, ABI=${Build.SUPPORTED_ABIS.joinToString()})"
         )
 
-        // Background non-blocking GitHub update check on startup
+        // Background non-blocking GitHub update check and root check on startup
         checkGithubUpdates(silentIfUpToDate = true)
+        checkRootInBackground()
+    }
+
+    private fun checkRootInBackground() {
+        lifecycleScope.launch {
+            val rootResult = withContext(Dispatchers.IO) {
+                UconnectSystemScanner.checkRootStatus(applicationContext)
+            }
+            if (rootResult.hasRootAccess) {
+                binding.tvRootStatus.text = "✓ ROOT (su): TAK (${rootResult.suCommandOutput})"
+                binding.tvRootStatus.setBackgroundResource(R.drawable.bg_status_ok)
+            } else {
+                binding.tvRootStatus.text = "✗ ROOT (su): ${rootResult.summary()}"
+                binding.tvRootStatus.setBackgroundResource(R.drawable.bg_status_warn)
+            }
+        }
     }
 
     override fun onResume() {

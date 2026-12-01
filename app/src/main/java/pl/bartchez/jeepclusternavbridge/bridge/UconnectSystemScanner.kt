@@ -5,12 +5,84 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import pl.bartchez.jeepclusternavbridge.BuildConfig
+import java.io.File
+import java.util.concurrent.TimeUnit
 
 /**
  * Inspects the Uconnect 5 / Android 8.1 AAOS runtime environment via safe reflection
  * and PackageManager queries to discover exact cluster navigation APIs and OEM services.
  */
 object UconnectSystemScanner {
+
+    data class RootCheckResult(
+        val hasRootAccess: Boolean,
+        val suBinariesFound: List<String>,
+        val rootAppsFound: List<String>,
+        val suCommandOutput: String
+    ) {
+        fun summary(): String = when {
+            hasRootAccess -> "ROOT DOSTĘPNY ($suCommandOutput)"
+            suBinariesFound.isNotEmpty() || rootAppsFound.isNotEmpty() ->
+                "Wykryto ślady root (${(suBinariesFound + rootAppsFound).joinToString()}), ale brak dostępu su: $suCommandOutput"
+            else -> "BRAK ROOTA (brak binarki su i aplikacji Magisk/SuperSU)"
+        }
+    }
+
+    fun checkRootStatus(context: Context): RootCheckResult {
+        val suPaths = listOf(
+            "/system/bin/su",
+            "/system/xbin/su",
+            "/sbin/su",
+            "/su/bin/su",
+            "/vendor/bin/su",
+            "/data/local/xbin/su",
+            "/data/local/bin/su"
+        )
+        val foundBins = suPaths.filter { runCatching { File(it).exists() }.getOrDefault(false) }
+
+        val rootPkgs = listOf(
+            "com.topjohnwu.magisk",
+            "eu.chainfire.supersu",
+            "me.weishu.kernelsu",
+            "com.noshufou.android.su",
+            "com.koushikdutta.superuser"
+        )
+        val foundApps = rootPkgs.filter { pkg ->
+            runCatching {
+                context.packageManager.getPackageInfo(pkg, 0)
+                true
+            }.getOrDefault(false)
+        }
+
+        var hasRoot = false
+        val cmdOut = try {
+            val proc = ProcessBuilder("su", "-c", "id")
+                .redirectErrorStream(true)
+                .start()
+            val finished = proc.waitFor(3, TimeUnit.SECONDS)
+            if (!finished) {
+                proc.destroyForcibly()
+                "timeout (oczekiwanie na potwierdzenie su)"
+            } else {
+                val out = proc.inputStream.bufferedReader().readText().trim()
+                if (out.contains("uid=0")) {
+                    hasRoot = true
+                }
+                out.ifBlank { "exit=${proc.exitValue()}" }
+            }
+        } catch (t: Throwable) {
+            "${t.javaClass.simpleName}: ${t.message}"
+        }
+
+        val result = RootCheckResult(
+            hasRootAccess = hasRoot,
+            suBinariesFound = foundBins,
+            rootAppsFound = foundApps,
+            suCommandOutput = cmdOut
+        )
+        DiagnosticLogger.info(TAG, "RootCheck: ${result.summary()}")
+        return result
+    }
 
     private const val TAG = "UconnectScan"
 
@@ -30,6 +102,11 @@ object UconnectSystemScanner {
         sb.appendLine("Fingerprint: ${Build.FINGERPRINT}")
         sb.appendLine("ABIs: ${Build.SUPPORTED_ABIS.joinToString()}")
         sb.appendLine("FEATURE_AUTOMOTIVE: ${context.packageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)}")
+        val rootCheck = checkRootStatus(context)
+        sb.appendLine("ROOT: ${rootCheck.summary()}")
+        sb.appendLine("ROOT_BINS: ${rootCheck.suBinariesFound}")
+        sb.appendLine("ROOT_APPS: ${rootCheck.rootAppsFound}")
+        sb.appendLine("ROOT_SU_ID: ${rootCheck.suCommandOutput}")
         sb.appendLine()
 
         // 1. Inspect android.car.* classes & methods

@@ -200,6 +200,7 @@
                 android:id="@+id/btnOpenInstallSettings"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
                 android:minHeight="64dp"
                 android:text="@string/btn_open_install_settings"
                 android:textColor="@color/text_primary"
@@ -207,6 +208,17 @@
                 android:textStyle="bold"
                 app:backgroundTint="@color/accent_blue"
                 app:cornerRadius="12dp" />
+
+            <TextView
+                android:id="@+id/tvRootStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_status_warn"
+                android:padding="12dp"
+                android:text="Sprawdzanie uprawnień ROOT (su / Magisk)..."
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <!-- 3. DISPATCH METHODS TOGGLES -->
